@@ -5,7 +5,7 @@ export function Select({
   return (
     <select
       className={cn(
-        "w-full rounded-control border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent",
+        "w-full rounded-control border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/30",
         className,
       )}
       {...props}

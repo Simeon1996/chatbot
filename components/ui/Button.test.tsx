@@ -12,6 +12,8 @@ describe("Button", () => {
   });
   it("is disabled and shows a spinner when loading", () => {
     render(<Button loading>Save</Button>);
-    expect(screen.getByRole("button")).toBeDisabled();
+    const btn = screen.getByRole("button");
+    expect(btn).toBeDisabled();
+    expect(btn.querySelector(".animate-spin")).toBeTruthy();
   });
 });
