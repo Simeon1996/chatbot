@@ -43,6 +43,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       };
     case "receive":
       return {
+        ...state,
         conversationId: action.result.conversation_id,
         messages: replacePending(state.messages, {
           id: `${action.result.conversation_id}-${state.messages.length}`,

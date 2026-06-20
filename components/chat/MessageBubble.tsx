@@ -32,7 +32,7 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
               {message.grounded ? "grounded" : "ungrounded"}
             </Badge>
             {message.citations.map((c, i) => (
-              <CitationChip key={i} index={i + 1} citation={c} />
+              <CitationChip key={`${c.document_id ?? "cit"}-${i}`} index={i + 1} citation={c} />
             ))}
           </div>
         )}

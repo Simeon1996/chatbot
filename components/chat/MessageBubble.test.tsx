@@ -26,4 +26,9 @@ describe("MessageBubble", () => {
     render(<MessageBubble message={{ id: "u1", role: "user", content: "hello there" }} />);
     expect(screen.getByText("hello there")).toBeInTheDocument();
   });
+
+  it("renders an error message", () => {
+    render(<MessageBubble message={{ id: "e1", role: "error", content: "Something went wrong" }} />);
+    expect(screen.getByText("Something went wrong")).toBeInTheDocument();
+  });
 });
