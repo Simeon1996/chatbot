@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { OfflineBanner } from "@/components/layout/OfflineBanner";
 
 export const metadata: Metadata = {
   title: "RAG Console",
@@ -15,7 +16,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <div className="flex">
             <Sidebar />
-            <div className="flex h-screen flex-1 flex-col overflow-hidden">{children}</div>
+            <div className="flex h-screen flex-1 flex-col overflow-hidden">
+              <OfflineBanner />
+              {children}
+            </div>
           </div>
         </Providers>
       </body>
