@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { api } from "./api";
 
 function mockFetch(body: unknown, ok = true, status = 200) {
@@ -11,13 +11,14 @@ function mockFetch(body: unknown, ok = true, status = 200) {
 
 describe("api client", () => {
   beforeEach(() => vi.restoreAllMocks());
-  afterEach(() => vi.restoreAllMocks());
 
   it("GETs sources from the proxy", async () => {
     const fetchMock = mockFetch([{ id: "s1" }]);
     vi.stubGlobal("fetch", fetchMock);
     const result = await api.listSources();
-    expect(fetchMock).toHaveBeenCalledWith("/api/backend/sources", expect.objectContaining({}));
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/backend/sources");
+    expect(init?.method ?? "GET").toBe("GET");
     expect(result).toEqual([{ id: "s1" }]);
   });
 
