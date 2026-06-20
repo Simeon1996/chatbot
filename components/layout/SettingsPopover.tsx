@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Settings } from "lucide-react";
 import { useIdentity } from "@/hooks/useIdentity";
 import { Dialog } from "@/components/ui/Dialog";
@@ -11,6 +11,13 @@ export function SettingsPopover() {
   const [open, setOpen] = useState(false);
   const [tenantId, setTenant] = useState(identity.tenantId);
   const [userId, setUser] = useState(identity.userId);
+
+  useEffect(() => {
+    if (open) {
+      setTenant(identity.tenantId);
+      setUser(identity.userId);
+    }
+  }, [open, identity]);
 
   function save() {
     setIdentity({ tenantId: tenantId.trim() || "tenant_default", userId: userId.trim() || "user_default" });
