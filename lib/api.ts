@@ -1,0 +1,38 @@
+import type {
+  ChatInput, ChatResult, ChunkRecord, CreateSourceInput, DocumentRecord,
+  Health, ManualSyncResult, Source, SyncJob,
+} from "./types";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`/api/backend/${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+  });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) {
+    const message =
+      data && typeof data === "object" && "error" in data
+        ? String((data as { error: unknown }).error)
+        : `Request failed (${res.status})`;
+    throw new Error(message);
+  }
+  return data as T;
+}
+
+export const api = {
+  health: () => request<Health>("health"),
+  listSources: () => request<Source[]>("sources"),
+  getSource: (id: string) => request<Source>(`sources/${id}`),
+  createSource: (input: CreateSourceInput) =>
+    request<Source>("sources", { method: "POST", body: JSON.stringify(input) }),
+  syncSource: (id: string) =>
+    request<ManualSyncResult>(`sources/${id}/sync`, { method: "POST" }),
+  getSyncJob: (id: string) => request<SyncJob>(`sync-jobs/${id}`),
+  listDocuments: (sourceId: string) =>
+    request<DocumentRecord[]>(`sources/${sourceId}/documents`),
+  listChunks: (documentId: string) =>
+    request<ChunkRecord[]>(`documents/${documentId}/chunks`),
+  chat: (input: ChatInput) =>
+    request<ChatResult>("chat", { method: "POST", body: JSON.stringify(input) }),
+};
