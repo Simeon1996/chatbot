@@ -23,8 +23,12 @@ export function SyncPanel({ sourceId }: { sourceId: string }) {
   const { data: job } = useSyncJob(jobId);
 
   async function run() {
-    const result = await sync.mutateAsync();
-    setJobId(result.sync_job_id);
+    try {
+      const result = await sync.mutateAsync();
+      setJobId(result.sync_job_id);
+    } catch {
+      // failure surfaced via sync.isError below
+    }
   }
 
   return (
@@ -36,6 +40,9 @@ export function SyncPanel({ sourceId }: { sourceId: string }) {
         </Button>
       </CardHeader>
       <CardBody>
+        {sync.isError && (
+          <p className="mb-3 text-sm text-bad">{(sync.error as Error)?.message ?? "Sync failed."}</p>
+        )}
         {!job && <p className="text-sm text-muted">No sync run in this session yet.</p>}
         {job && (
           <div className="space-y-3 text-sm">
