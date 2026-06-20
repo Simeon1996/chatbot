@@ -38,4 +38,15 @@ describe("normalizeUpstream", () => {
     const res = new Response("", { status: 200 });
     expect(await normalizeUpstream(res)).toEqual({ status: 200, body: null });
   });
+  it("stringifies a non-string detail (FastAPI validation errors)", async () => {
+    const res = new Response(JSON.stringify({ detail: [{ msg: "bad", loc: ["body"] }] }), { status: 422 });
+    const out = await normalizeUpstream(res);
+    expect(out.status).toBe(422);
+    expect(out.body).toEqual({ error: JSON.stringify([{ msg: "bad", loc: ["body"] }]) });
+  });
+  it("does not throw on a non-JSON error body", async () => {
+    const res = new Response("Internal Server Error", { status: 500 });
+    const out = await normalizeUpstream(res);
+    expect(out).toEqual({ status: 500, body: { error: "Internal Server Error" } });
+  });
 });

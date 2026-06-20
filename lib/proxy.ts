@@ -17,13 +17,22 @@ export async function normalizeUpstream(
   upstream: Response,
 ): Promise<{ status: number; body: unknown }> {
   const text = await upstream.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: unknown = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
   if (upstream.ok) {
     return { status: upstream.status, body: data };
   }
   let detail: unknown = upstream.statusText;
   if (data && typeof data === "object" && "detail" in data) {
     detail = (data as { detail: unknown }).detail;
+  } else if (typeof data === "string" && data) {
+    detail = data;
   }
   const error = typeof detail === "string" ? detail : JSON.stringify(detail);
   return { status: upstream.status, body: { error } };
