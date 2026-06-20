@@ -45,4 +45,18 @@ describe("CreateSourceDialog", () => {
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.config).toEqual({ url: "https://x.com" });
   });
+
+  it("shows an error and does not submit when advanced JSON is invalid", async () => {
+    const fetchMock = stubCreate();
+    renderWithClient(<CreateSourceDialog open onClose={() => {}} />);
+    await userEvent.type(screen.getByLabelText(/name/i), "Bad");
+    await userEvent.selectOptions(screen.getByLabelText(/type/i), "url");
+    await userEvent.click(screen.getByLabelText(/advanced/i));
+    const json = screen.getByLabelText(/config json/i);
+    await userEvent.clear(json);
+    await userEvent.type(json, "not json");
+    await userEvent.click(screen.getByRole("button", { name: /create/i }));
+    expect(await screen.findByText(/config json is invalid/i)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

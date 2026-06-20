@@ -41,7 +41,9 @@ export function CreateSourceDialog({ open, onClose }: { open: boolean; onClose: 
   const [error, setError] = useState<string | null>(null);
 
   function buildConfig(): Record<string, unknown> {
-    if (advanced) return JSON.parse(rawJson);
+    if (advanced || (type !== "local_path" && type !== "url")) {
+      return JSON.parse(rawJson);
+    }
     if (type === "local_path") {
       return {
         path,
