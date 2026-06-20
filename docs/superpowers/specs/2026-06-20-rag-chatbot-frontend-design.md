@@ -93,7 +93,7 @@ Routes:
 
 - `/` — **Chat** (the hero)
 - `/sources` — source list + create
-- `/sources/[id]` — source detail: config, sync history, documents
+- `/sources/[id]` — source detail: config, latest sync, documents
 - `/documents/[id]` — document detail: chunks
 
 ## 6. Screens
@@ -109,8 +109,10 @@ Routes:
 - **New conversation** clears the thread and the stored `conversation_id`.
 
 ### Sources (`/sources`)
-- **Card grid:** name, type, `enabled`, sync mode, last sync status. Per card: **Sync now**
-  and **Open**.
+- **Card grid:** name, type, `enabled`, sync mode. Per card: **Sync now** and **Open**.
+  (The backend exposes no last-sync field on a source and no "list jobs for source"
+  endpoint, so cards do not show historical sync status. A card reflects live status only
+  while a sync it just triggered is in flight.)
 - **New source dialog:** choose `source_type`, then a **guided form** for the common types
   (`local_path`: path, recursive, include globs; `url`: url(s)) with an **Advanced (raw
   JSON)** toggle that edits `config` directly to cover every other type. Sync policy = a
@@ -119,9 +121,11 @@ Routes:
 
 ### Source detail (`/sources/[id]`)
 - Header: name, type, config summary, **Sync now**.
-- **Sync now** → `POST /sources/{id}/sync`, then **polls** `GET /sync-jobs/{id}` (TanStack
-  Query `refetchInterval` until terminal status), showing live status, `stats`, and any
-  `errors`.
+- **Latest sync:** **Sync now** → `POST /sources/{id}/sync`, then **polls**
+  `GET /sync-jobs/{id}` (TanStack Query `refetchInterval` until terminal status), showing
+  live status, `stats`, and any `errors`. The most recent `sync_job_id` per source is
+  remembered in `localStorage` so the latest sync result survives a reload. There is no
+  backend endpoint for full sync history, so only this latest job is shown.
 - **Documents** list from `GET /sources/{id}/documents` (title, uri, mime, last seen);
   each row links to `/documents/[id]`.
 
