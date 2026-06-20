@@ -1,0 +1,8 @@
+export const qk = {
+  health: ["health"] as const,
+  sources: ["sources"] as const,
+  source: (id: string) => ["sources", id] as const,
+  documents: (sourceId: string) => ["sources", sourceId, "documents"] as const,
+  chunks: (documentId: string) => ["documents", documentId, "chunks"] as const,
+  syncJob: (id: string) => ["sync-jobs", id] as const,
+};
