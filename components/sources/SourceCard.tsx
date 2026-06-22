@@ -5,10 +5,10 @@ import type { Source } from "@/lib/types";
 
 export function SourceCard({ source }: { source: Source }) {
   return (
-    <Card className="transition hover:shadow-pop">
+    <Card className="group transition hover:shadow-soft">
       <CardBody className="space-y-3">
         <div className="flex items-start justify-between gap-2">
-          <Link href={`/sources/${source.id}`} className="text-sm font-semibold hover:text-accent">
+          <Link href={`/sources/${source.id}`} className="text-sm font-semibold tracking-tight group-hover:text-accent">
             {source.name}
           </Link>
           <Badge tone={source.enabled ? "good" : "neutral"}>
