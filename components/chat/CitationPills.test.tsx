@@ -25,7 +25,6 @@ const cite = (overrides: Partial<Citation> = {}): Citation => ({
   source_id: "s1",
   uri: "doc://1",
   title: "Handbook",
-  page_number: null,
   ...overrides,
 });
 

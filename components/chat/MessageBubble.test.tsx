@@ -28,7 +28,7 @@ describe("MessageBubble", () => {
           content: "The escalation policy pages the on-call lead.",
           grounded: true,
           citations: [
-            { document_id: "d1", source_id: "s1", uri: "doc://1", title: "Handbook", page_number: 2 },
+            { document_id: "d1", source_id: "s1", uri: "doc://1", title: "Handbook" },
           ],
         }}
       />,

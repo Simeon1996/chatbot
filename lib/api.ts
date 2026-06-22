@@ -1,6 +1,6 @@
 import type {
-  ChatInput, ChatResult, ChunkRecord, CreateSourceInput, DocumentRecord,
-  Health, ManualSyncResult, Source, SyncJob,
+  ChatInput, ChatResult, ChunkRecord, ConversationDetail, ConversationSummary,
+  CreateSourceInput, DocumentRecord, Health, ManualSyncResult, Source, SyncJob,
 } from "./types";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -35,4 +35,6 @@ export const api = {
     request<ChunkRecord[]>(`documents/${documentId}/chunks`),
   chat: (input: ChatInput) =>
     request<ChatResult>("chat", { method: "POST", body: JSON.stringify(input) }),
+  listConversations: () => request<ConversationSummary[]>("chat/conversations"),
+  getConversation: (id: string) => request<ConversationDetail>(`chat/conversations/${id}`),
 };

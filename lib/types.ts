@@ -87,7 +87,28 @@ export interface Citation {
   source_id: string | null;
   uri: string | null;
   title: string | null;
-  page_number: number | null;
+}
+
+export interface ConversationSummary {
+  conversation_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  message_count: number;
+  selected_source_ids: string[];
+  sources: Citation[];
+}
+
+export interface ConversationMessage {
+  id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  created_at: string;
+  metadata: Record<string, unknown>;
+}
+
+export interface ConversationDetail extends ConversationSummary {
+  messages: ConversationMessage[];
 }
 
 export interface ChatResult {
