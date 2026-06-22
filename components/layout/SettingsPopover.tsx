@@ -28,10 +28,11 @@ export function SettingsPopover() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex w-full items-center gap-2 rounded-control px-3 py-2 text-sm text-muted hover:bg-canvas"
+        title={`${identity.tenantId} / ${identity.userId}`}
+        aria-label="Identity settings"
+        className="flex h-10 w-10 items-center justify-center rounded-control text-muted hover:bg-canvas hover:text-ink"
       >
-        <Settings className="h-4 w-4" />
-        <span className="truncate">{identity.tenantId} / {identity.userId}</span>
+        <Settings className="h-5 w-5" />
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Identity">
         <div className="space-y-4">

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { MessageSquare, Database } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SettingsPopover } from "./SettingsPopover";
+import { HealthDot } from "./HealthDot";
 
 const nav = [
   { href: "/", label: "Chat", icon: MessageSquare },
@@ -13,29 +14,31 @@ const nav = [
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="flex h-screen w-60 flex-col border-r border-line bg-card">
-      <div className="px-5 py-5">
-        <span className="text-sm font-semibold">RAG Console</span>
+    <aside className="flex h-screen w-16 flex-col items-center border-r border-line bg-card py-4">
+      <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-control bg-accent text-sm font-semibold text-accent-fg">
+        R
       </div>
-      <nav className="flex-1 space-y-1 px-3">
+      <nav className="flex flex-1 flex-col items-center gap-1">
         {nav.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
             <Link
               key={href}
               href={href}
+              title={label}
+              aria-label={label}
               className={cn(
-                "flex items-center gap-3 rounded-control px-3 py-2 text-sm",
-                active ? "bg-accent-soft text-accent font-medium" : "text-muted hover:bg-canvas",
+                "flex h-10 w-10 items-center justify-center rounded-control transition",
+                active ? "bg-accent-soft text-accent" : "text-muted hover:bg-canvas hover:text-ink",
               )}
             >
-              <Icon className="h-4 w-4" />
-              {label}
+              <Icon className="h-5 w-5" />
             </Link>
           );
         })}
       </nav>
-      <div className="border-t border-line p-3">
+      <div className="flex flex-col items-center gap-3">
+        <HealthDot compact />
         <SettingsPopover />
       </div>
     </aside>
