@@ -2,7 +2,8 @@ import type { ChatMessage } from "@/hooks/useChat";
 import type { Citation, ConversationDetail } from "@/lib/types";
 
 function toCitations(value: unknown): Citation[] {
-  return Array.isArray(value) ? (value as Citation[]) : [];
+  if (!Array.isArray(value)) return [];
+  return value.filter((v): v is Citation => v !== null && typeof v === "object");
 }
 
 export function messagesFromConversation(detail: ConversationDetail): ChatMessage[] {

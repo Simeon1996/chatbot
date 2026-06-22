@@ -38,4 +38,18 @@ describe("messagesFromConversation", () => {
     );
     expect(out).toHaveLength(0);
   });
+
+  it("filters out non-object citation entries", () => {
+    const out = messagesFromConversation(
+      detail([
+        {
+          id: "m1", role: "assistant", content: "x", created_at: "",
+          metadata: { citations: [null, "bad", { document_id: "d1", source_id: null, uri: null, title: "Doc" }] },
+        },
+      ]),
+    );
+    const citations = (out[0] as { citations: unknown[] }).citations;
+    expect(citations).toHaveLength(1);
+    expect(out[0]).toMatchObject({ citations: [{ document_id: "d1", title: "Doc" }] });
+  });
 });
