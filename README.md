@@ -19,8 +19,15 @@ npm run dev                  # http://localhost:3000
   requests to the FastAPI backend, injecting `X-Tenant-Id` / `X-User-Id` from cookies.
 - Set the tenant/user via the Settings control in the sidebar (defaults
   `tenant_default` / `user_default`).
-- Chat history is kept in the browser (the backend exposes no history endpoint);
-  "New" clears the conversation.
+
+## Conversations
+Conversations are persisted by the backend and listed in the left-hand chat rail
+(fetched via `GET /chat/conversations`). Click a conversation to continue it — the
+URL updates to `?c=<id>` so the thread can be deep-linked or bookmarked. The
+"New chat" button starts a fresh conversation.
+
+Known limitations: conversations cannot be renamed, deleted, or searched from the
+UI, and chat responses are not streamed (the full reply is returned in one request).
 
 ## Scripts
 - `npm run dev` — dev server
