@@ -1,11 +1,14 @@
 "use client";
+import { useEffect } from "react";
 import { RefreshCw } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { useSyncSource } from "@/hooks/useSyncSource";
 import { useSyncJob } from "@/hooks/useSyncJob";
 import { useLastSyncJob } from "@/hooks/useLastSyncJob";
+import { qk } from "@/lib/query-keys";
 import type { SyncJobStatus } from "@/lib/types";
 
 const tone: Record<SyncJobStatus, "neutral" | "accent" | "good" | "warn" | "bad"> = {
@@ -21,6 +24,13 @@ export function SyncPanel({ sourceId }: { sourceId: string }) {
   const sync = useSyncSource(sourceId);
   const { jobId, setJobId } = useLastSyncJob(sourceId);
   const { data: job } = useSyncJob(jobId);
+
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (job && (job.status === "success" || job.status === "partial_success")) {
+      qc.invalidateQueries({ queryKey: qk.documents(sourceId) });
+    }
+  }, [job?.status, sourceId, qc]);
 
   async function run() {
     try {

@@ -10,6 +10,7 @@ import { SyncPanel } from "@/components/sources/SyncPanel";
 import { DocumentList } from "@/components/documents/DocumentList";
 import { useSource } from "@/hooks/useSource";
 import { useDocuments } from "@/hooks/useDocuments";
+import { errorMessage } from "@/lib/errors";
 
 export default function SourceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -20,37 +21,39 @@ export default function SourceDetailPage({ params }: { params: Promise<{ id: str
     <>
       <TopBar title={source?.name ?? "Source"} />
       <div className="flex-1 overflow-y-auto px-8 py-6">
-        {isLoading && <Skeleton className="h-40" />}
-        {isError && (
-          <EmptyState
-            title="Couldn't load source"
-            description={(error as Error).message}
-            action={<Button variant="outline" onClick={() => refetch()}>Retry</Button>}
-          />
-        )}
-        {source && (
-          <div className="space-y-6">
-            <Card>
-              <CardHeader className="flex items-center gap-2">
-                <span className="text-sm font-semibold">Configuration</span>
-                <Badge tone="accent">{source.source_type}</Badge>
-                {source.sync_policy && <Badge tone="neutral">{source.sync_policy.mode}</Badge>}
-              </CardHeader>
-              <CardBody>
-                <pre className="overflow-x-auto rounded-control bg-canvas p-3 font-mono text-xs">
-                  {JSON.stringify(source.config, null, 2)}
-                </pre>
-              </CardBody>
-            </Card>
+        <div className="mx-auto max-w-4xl">
+          {isLoading && <Skeleton className="h-40" />}
+          {isError && (
+            <EmptyState
+              title="Couldn't load source"
+              description={errorMessage(error)}
+              action={<Button variant="outline" onClick={() => refetch()}>Retry</Button>}
+            />
+          )}
+          {source && (
+            <div className="space-y-6">
+              <Card>
+                <CardHeader className="flex items-center gap-2">
+                  <span className="text-sm font-semibold">Configuration</span>
+                  <Badge tone="accent">{source.source_type}</Badge>
+                  {source.sync_policy && <Badge tone="neutral">{source.sync_policy.mode}</Badge>}
+                </CardHeader>
+                <CardBody>
+                  <pre className="overflow-x-auto rounded-control bg-canvas p-3 font-mono text-xs">
+                    {JSON.stringify(source.config, null, 2)}
+                  </pre>
+                </CardBody>
+              </Card>
 
-            <SyncPanel sourceId={id} />
+              <SyncPanel sourceId={id} />
 
-            <div>
-              <h2 className="mb-3 text-sm font-semibold">Documents</h2>
-              <DocumentList documents={documents} />
+              <div>
+                <h2 className="mb-3 text-sm font-semibold">Documents</h2>
+                <DocumentList documents={documents} />
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </>
   );
