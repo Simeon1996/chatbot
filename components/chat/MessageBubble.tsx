@@ -8,7 +8,7 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
   if (message.role === "pending") {
     return (
       <div className="flex justify-start">
-        <div className="rounded-card bg-card px-4 py-3 shadow-soft">
+        <div className="rounded-card border border-line bg-card px-4 py-3 shadow-xs">
           <Spinner />
         </div>
       </div>
@@ -21,8 +21,10 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
       <div
         className={cn(
           "max-w-[680px] rounded-card px-4 py-3 text-sm leading-relaxed",
-          isUser ? "bg-accent text-accent-fg" : "bg-card text-ink shadow-soft",
-          message.role === "error" && "bg-bad-soft text-bad",
+          isUser
+            ? "bg-accent text-accent-fg"
+            : "border border-line bg-card text-ink shadow-xs",
+          message.role === "error" && "border-0 bg-bad-soft text-bad",
         )}
       >
         <p className="whitespace-pre-wrap">{message.content}</p>

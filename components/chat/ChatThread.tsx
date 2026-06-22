@@ -7,15 +7,17 @@ import type { ChatMessage } from "@/hooks/useChat";
 export function ChatThread({ messages }: { messages: ChatMessage[] }) {
   if (messages.length === 0) {
     return (
-      <EmptyState
-        icon={<MessageSquare className="h-6 w-6" />}
-        title="Start a conversation"
-        description="Pick one or more sources above, then ask a question. Answers cite the documents they came from."
-      />
+      <div className="flex h-full items-center justify-center">
+        <EmptyState
+          icon={<MessageSquare className="h-6 w-6" />}
+          title="Ask your knowledge base"
+          description="Choose sources below, then ask a question. Answers cite the documents they came from."
+        />
+      </div>
     );
   }
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {messages.map((m) => (
         <MessageBubble key={m.id} message={m} />
       ))}
