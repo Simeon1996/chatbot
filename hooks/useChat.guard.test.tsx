@@ -6,7 +6,10 @@ import { useChat } from "./useChat";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -48,13 +51,19 @@ describe("useChat generation guard", () => {
     // Now resolve the stale request — it must NOT append to the c5 thread
     await act(async () => {
       resolveChat({
-        ok: true, status: 200,
-        text: async () => JSON.stringify({ conversation_id: "cNEW", answer: "stale", citations: [], grounded: false }),
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({ conversation_id: "cNEW", answer: "stale", citations: [], grounded: false }),
       });
-      await Promise.resolve();
+      await new Promise((r) => setTimeout(r, 0));
     });
 
-    expect(result.current.state.conversationId).toBe("c5");
-    expect(result.current.state.messages.some((m) => "content" in m && m.content === "stale")).toBe(false);
+    await waitFor(() => {
+      expect(result.current.state.conversationId).toBe("c5");
+    });
+    expect(
+      result.current.state.messages.some((m) => "content" in m && m.content === "stale"),
+    ).toBe(false);
   });
 });

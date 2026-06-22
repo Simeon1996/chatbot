@@ -83,6 +83,10 @@ export function useChat(routeConversationId: string | null, detail?: Conversatio
   const router = useRouter();
   const qc = useQueryClient();
 
+  // Hydrate only when the selected conversation id changes. The `hydratedId`
+  // ref also gates the generation bump, so background refetches of the same
+  // conversation (e.g. after a post-send invalidation) never re-load the
+  // thread or cancel an in-flight send.
   useEffect(() => {
     if (routeConversationId === null) {
       if (hydratedId.current !== null) {
