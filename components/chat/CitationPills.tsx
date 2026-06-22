@@ -21,12 +21,12 @@ export function CitationPills({ citations }: { citations: Citation[] }) {
     return true;
   });
 
-  const visible = expanded ? deduped : deduped.slice(0, COLLAPSED_LIMIT);
-  const hiddenCount = deduped.length - COLLAPSED_LIMIT;
+  const overflowCount = deduped.length - COLLAPSED_LIMIT;
 
   return (
     <>
-      {visible.map((c, i) => {
+      {deduped.map((c, i) => {
+        if (!expanded && i >= COLLAPSED_LIMIT) return null;
         const text = toLabel(c);
         const key = c.document_id ?? `citation-${i}`;
         if (c.document_id) {
@@ -49,12 +49,12 @@ export function CitationPills({ citations }: { citations: Citation[] }) {
           </span>
         );
       })}
-      {!expanded && hiddenCount > 0 && (
+      {!expanded && overflowCount > 0 && (
         <button
           onClick={() => setExpanded(true)}
           className="rounded-full bg-canvas px-2 py-0.5 text-xs font-medium text-muted hover:opacity-80"
         >
-          +{hiddenCount} more
+          +{overflowCount} more
         </button>
       )}
     </>
