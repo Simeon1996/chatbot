@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ConversationRail } from "@/components/chat/ConversationRail";
 import { ChatThread } from "@/components/chat/ChatThread";
@@ -21,8 +21,19 @@ function ChatView() {
   const { state, send, isSending } = useChat(activeId, detail);
 
   const [selected, setSelected] = useState<string[]>([]);
+  const prefilledId = useRef<string | null>(null);
   useEffect(() => {
-    setSelected(detail?.selected_source_ids ?? []);
+    if (activeId === null) {
+      if (prefilledId.current !== null) {
+        prefilledId.current = null;
+        setSelected([]);
+      }
+      return;
+    }
+    if (activeId !== prefilledId.current && detail) {
+      prefilledId.current = activeId;
+      setSelected(detail.selected_source_ids ?? []);
+    }
   }, [activeId, detail]);
 
   function toggle(id: string) {
