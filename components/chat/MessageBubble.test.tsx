@@ -1,9 +1,25 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MessageBubble } from "./MessageBubble";
 
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    className,
+  }: {
+    href: string;
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ),
+}));
+
 describe("MessageBubble", () => {
-  it("renders an assistant answer with grounded badge and citation chips", () => {
+  it("renders an assistant answer with grounded badge and citation pill", () => {
     render(
       <MessageBubble
         message={{
@@ -19,7 +35,8 @@ describe("MessageBubble", () => {
     );
     expect(screen.getByText(/escalation policy/i)).toBeInTheDocument();
     expect(screen.getByText(/grounded/i)).toBeInTheDocument();
-    expect(screen.getByText("1")).toBeInTheDocument(); // citation chip index
+    const link = screen.getByRole("link", { name: "Handbook" });
+    expect(link).toHaveAttribute("href", "/documents/d1");
   });
 
   it("renders a user message", () => {

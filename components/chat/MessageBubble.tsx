@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui/Badge";
 import { Spinner } from "@/components/ui/Spinner";
-import { CitationChip } from "./CitationChip";
+import { CitationPills } from "./CitationPills";
 import type { ChatMessage } from "@/hooks/useChat";
 
 export function MessageBubble({ message }: { message: ChatMessage }) {
@@ -31,9 +31,7 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
             <Badge tone={message.grounded ? "good" : "neutral"}>
               {message.grounded ? "grounded" : "ungrounded"}
             </Badge>
-            {message.citations.map((c, i) => (
-              <CitationChip key={`${c.document_id ?? "cit"}-${i}`} index={i + 1} citation={c} />
-            ))}
+            <CitationPills citations={message.citations} />
           </div>
         )}
       </div>
