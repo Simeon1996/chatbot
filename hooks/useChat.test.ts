@@ -32,4 +32,17 @@ describe("chatReducer", () => {
     const sent = chatReducer(empty, { type: "send", id: "p1", content: "hi" });
     expect(chatReducer(sent, { type: "reset" })).toEqual(empty);
   });
+
+  it("loads a conversation, replacing state", () => {
+    const sent = chatReducer(empty, { type: "send", id: "p1", content: "hi" });
+    const next = chatReducer(sent, {
+      type: "load",
+      conversationId: "c9",
+      messages: [{ id: "m1", role: "user", content: "old" }],
+    });
+    expect(next).toEqual({
+      conversationId: "c9",
+      messages: [{ id: "m1", role: "user", content: "old" }],
+    });
+  });
 });
