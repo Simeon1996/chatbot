@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { ChunkCard } from "@/components/documents/ChunkCard";
 import { useChunks } from "@/hooks/useChunks";
+import { errorMessage } from "@/lib/errors";
 
 export default function DocumentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -20,12 +21,17 @@ export default function DocumentDetailPage({ params }: { params: Promise<{ id: s
           {isError && (
             <EmptyState
               title="Couldn't load chunks"
-              description={(error as Error).message}
+              description={errorMessage(error)}
               action={<Button variant="outline" onClick={() => refetch()}>Retry</Button>}
             />
           )}
           {chunks && chunks.length === 0 && <EmptyState title="No chunks for this document" />}
-          {chunks && chunks.map((c) => <ChunkCard key={c.id} chunk={c} />)}
+          {chunks && (
+            <>
+              <div className="text-xs font-medium text-muted">Chunks · {chunks.length}</div>
+              {chunks.map((c) => <ChunkCard key={c.id} chunk={c} />)}
+            </>
+          )}
         </div>
       </div>
     </>

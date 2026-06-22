@@ -11,7 +11,7 @@ export function DocumentList({ documents }: { documents: DocumentRecord[] }) {
     <div className="space-y-2">
       {documents.map((d) => (
         <Link key={d.id} href={`/documents/${d.id}`} className="block">
-          <Card className="transition hover:shadow-pop">
+          <Card className="transition hover:shadow-soft">
             <CardBody className="flex items-center justify-between gap-4 py-3">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{d.title || d.uri}</p>
