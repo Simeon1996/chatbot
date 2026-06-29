@@ -12,6 +12,8 @@ import type {
   Source,
   SyncJob,
 } from "./types";
+import { IS_DEMO } from "./demo/config";
+import { demoApi } from "./demo/api";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/backend/${path}`, {
@@ -60,7 +62,7 @@ async function requestBlob(path: string): Promise<DocumentContentBlob> {
   };
 }
 
-export const api = {
+const realApi = {
   health: () => request<Health>("health"),
   listSources: () => request<Source[]>("sources"),
   getSource: (id: string) => request<Source>(`sources/${id}`),
@@ -80,3 +82,5 @@ export const api = {
   listConversations: () => request<ConversationSummary[]>("chat/conversations"),
   getConversation: (id: string) => request<ConversationDetail>(`chat/conversations/${id}`),
 };
+
+export const api = IS_DEMO ? demoApi : realApi;
