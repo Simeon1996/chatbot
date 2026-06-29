@@ -35,4 +35,10 @@ describe("demo store", () => {
     resetCache();
     expect(getState().sources.length).toBeGreaterThan(0);
   });
+
+  it("reseeds when localStorage contains invalid JSON", () => {
+    window.localStorage.setItem(DEMO_STORAGE_KEY, "not-json{{{");
+    resetCache();
+    expect(getState().sources.length).toBeGreaterThan(0);
+  });
 });

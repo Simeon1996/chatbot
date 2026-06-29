@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
 import { RawDocumentContent } from "./RawDocumentContent";
 import type { DocumentContentBlob } from "@/lib/types";
 
@@ -10,6 +10,8 @@ describe("RawDocumentContent open link", () => {
       revokeObjectURL: vi.fn(),
     });
   });
+
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
   function content(): DocumentContentBlob {
     return {

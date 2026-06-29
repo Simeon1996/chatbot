@@ -59,7 +59,7 @@ function dedupeCitations(citations: Citation[]): Citation[] {
 
 function toSummary(conv: ConversationDetail): ConversationSummary {
   const { messages: _messages, ...summary } = conv;
-  return summary;
+  return { ...summary, sources: [...summary.sources] };
 }
 
 export const demoApi = {
@@ -70,7 +70,7 @@ export const demoApi = {
 
   listSources: async (): Promise<Source[]> => {
     await delay();
-    return getState().sources;
+    return [...getState().sources];
   },
 
   getSource: async (id: string): Promise<Source> => {
@@ -239,6 +239,6 @@ export const demoApi = {
     await delay();
     const conv = getState().conversations.find((c) => c.conversation_id === id);
     if (!conv) throw new Error("Conversation not found");
-    return conv;
+    return { ...conv, messages: [...conv.messages] };
   },
 };

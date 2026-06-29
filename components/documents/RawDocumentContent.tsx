@@ -68,7 +68,7 @@ export function RawDocumentContent({
             </div>
             {objectUrl && (
               <a
-                href={contentUrl ?? objectUrl ?? undefined}
+                href={contentUrl ?? objectUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="rounded-control border border-line px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas"

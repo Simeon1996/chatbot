@@ -20,9 +20,16 @@ describe("retrieve", () => {
   });
 
   it("scopes retrieval to the selected sources", () => {
-    const r = retrieve("password reset", seed.chunks, seed.documents, ["src-wiki"]);
-    // reset-password lives in src-help, which is excluded, so no match here
-    expect(r.citations.every((c) => c.source_id === "src-wiki")).toBe(true);
+    // password/reset live only in src-help, which is excluded -> no match
+    const out = retrieve("password reset", seed.chunks, seed.documents, ["src-wiki"]);
+    expect(out.grounded).toBe(false);
+    expect(out.citations).toEqual([]);
+
+    // a wiki-only query DOES return a wiki result when src-wiki is in scope
+    const hit = retrieve("architecture connectors", seed.chunks, seed.documents, ["src-wiki"]);
+    expect(hit.grounded).toBe(true);
+    expect(hit.citations.length).toBeGreaterThan(0);
+    expect(hit.citations.every((c) => c.source_id === "src-wiki")).toBe(true);
   });
 
   it("is deterministic", () => {
