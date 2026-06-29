@@ -1,6 +1,16 @@
 import type {
-  ChatInput, ChatResult, ChunkRecord, ConversationDetail, ConversationSummary,
-  CreateSourceInput, DocumentRecord, Health, ManualSyncResult, Source, SyncJob,
+  ChatInput,
+  ChatResult,
+  ChunkRecord,
+  ConversationDetail,
+  ConversationSummary,
+  CreateSourceInput,
+  DocumentContentBlob,
+  DocumentRecord,
+  Health,
+  ManualSyncResult,
+  Source,
+  SyncJob,
 } from "./types";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -20,6 +30,36 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+function filenameFromContentDisposition(value: string | null): string | null {
+  if (!value) return null;
+  const utf8Match = value.match(/filename\*=UTF-8''([^;]+)/i);
+  if (utf8Match) return decodeURIComponent(utf8Match[1]);
+  const match = value.match(/filename="?([^";]+)"?/i);
+  return match ? match[1] : null;
+}
+
+async function requestBlob(path: string): Promise<DocumentContentBlob> {
+  const res = await fetch(`/api/backend/${path}`);
+  if (!res.ok) {
+    const text = await res.text();
+    let message = `Request failed (${res.status})`;
+    if (text) {
+      try {
+        const data = JSON.parse(text) as { error?: unknown; detail?: unknown };
+        message = String(data.error ?? data.detail ?? message);
+      } catch {
+        message = text;
+      }
+    }
+    throw new Error(message);
+  }
+  return {
+    blob: await res.blob(),
+    contentType: res.headers.get("content-type") ?? "application/octet-stream",
+    filename: filenameFromContentDisposition(res.headers.get("content-disposition")),
+  };
+}
+
 export const api = {
   health: () => request<Health>("health"),
   listSources: () => request<Source[]>("sources"),
@@ -33,6 +73,8 @@ export const api = {
     request<DocumentRecord[]>(`sources/${sourceId}/documents`),
   listChunks: (documentId: string) =>
     request<ChunkRecord[]>(`documents/${documentId}/chunks`),
+  getDocumentContent: (documentId: string) =>
+    requestBlob(`documents/${documentId}/content`),
   chat: (input: ChatInput) =>
     request<ChatResult>("chat", { method: "POST", body: JSON.stringify(input) }),
   listConversations: () => request<ConversationSummary[]>("chat/conversations"),

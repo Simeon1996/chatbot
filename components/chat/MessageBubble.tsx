@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
-import { Badge } from "@/components/ui/Badge";
 import { Spinner } from "@/components/ui/Spinner";
 import { CitationPills } from "./CitationPills";
+import { MarkdownContent } from "./MarkdownContent";
 import type { ChatMessage } from "@/hooks/useChat";
 
 export function MessageBubble({ message }: { message: ChatMessage }) {
@@ -27,12 +27,12 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
           message.role === "error" && "border-0 bg-bad-soft text-bad",
         )}
       >
-        <p className="whitespace-pre-wrap">{message.content}</p>
+        <MarkdownContent
+          content={message.content}
+          tone={isUser ? "inverse" : message.role === "error" ? "error" : "default"}
+        />
         {message.role === "assistant" && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Badge tone={message.grounded ? "good" : "neutral"}>
-              {message.grounded ? "grounded" : "ungrounded"}
-            </Badge>
             <CitationPills citations={message.citations} />
           </div>
         )}

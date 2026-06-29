@@ -82,6 +82,12 @@ export interface ChunkRecord {
   metadata: Record<string, unknown>;
 }
 
+export interface DocumentContentBlob {
+  blob: Blob;
+  contentType: string;
+  filename: string | null;
+}
+
 export interface Citation {
   document_id: string | null;
   source_id: string | null;

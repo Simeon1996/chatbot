@@ -19,7 +19,7 @@ export function ConversationRail({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="flex h-screen w-72 flex-col border-r border-line bg-card/40">
+    <div className="hidden h-full min-h-0 w-72 shrink-0 flex-col border-r border-line bg-card/40 md:flex">
       <div className="p-3">
         <button
           onClick={onNew}
@@ -28,7 +28,7 @@ export function ConversationRail({
           <Plus className="h-4 w-4" /> New chat
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto px-2 pb-3">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {isLoading && (
           <div className="space-y-2 px-1">
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-12" />)}

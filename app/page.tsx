@@ -44,7 +44,7 @@ function ChatView() {
     conversations.find((c) => c.conversation_id === activeId)?.title ?? "New chat";
 
   return (
-    <div className="flex flex-1 overflow-hidden">
+    <div className="flex min-h-0 flex-1 overflow-hidden">
       <ConversationRail
         conversations={conversations}
         activeId={activeId}
@@ -52,17 +52,17 @@ function ChatView() {
         onNew={() => router.push("/")}
         onSelect={(id) => router.push(`/?c=${id}`)}
       />
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex items-center justify-between border-b border-line bg-canvas/80 px-6 py-4 backdrop-blur">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <header className="shrink-0 flex items-center justify-between border-b border-line bg-canvas/80 px-6 py-4 backdrop-blur">
           <h1 className="truncate text-base font-semibold tracking-tight">{title}</h1>
           <HealthDot />
         </header>
-        <div className="flex-1 overflow-y-auto px-6 py-6">
-          <div className="mx-auto h-full max-w-3xl">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
             <ChatThread messages={state.messages} />
           </div>
         </div>
-        <div className="px-6 pb-6">
+        <div className="shrink-0 border-t border-line bg-canvas px-6 py-4">
           <div className="mx-auto w-full max-w-3xl">
             <ChatComposer
               onSend={(text) => send(text, selected)}

@@ -13,6 +13,22 @@ export function buildUpstreamHeaders(identity: Identity): Record<string, string>
   };
 }
 
+export function isJsonResponse(upstream: Response): boolean {
+  const contentType = upstream.headers.get("content-type") ?? "";
+  return contentType.includes("application/json") || contentType.includes("+json");
+}
+
+export function passthroughHeaders(upstream: Response): Headers {
+  const headers = new Headers();
+  for (const name of ["content-type", "content-length", "content-disposition", "cache-control"]) {
+    const value = upstream.headers.get(name);
+    if (value) {
+      headers.set(name, value);
+    }
+  }
+  return headers;
+}
+
 export async function normalizeUpstream(
   upstream: Response,
 ): Promise<{ status: number; body: unknown }> {

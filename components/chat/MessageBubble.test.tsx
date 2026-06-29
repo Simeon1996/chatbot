@@ -19,7 +19,7 @@ vi.mock("next/link", () => ({
 }));
 
 describe("MessageBubble", () => {
-  it("renders an assistant answer with grounded badge and citation pill", () => {
+  it("renders an assistant answer with citation pill and no grounded label", () => {
     render(
       <MessageBubble
         message={{
@@ -34,9 +34,28 @@ describe("MessageBubble", () => {
       />,
     );
     expect(screen.getByText(/escalation policy/i)).toBeInTheDocument();
-    expect(screen.getByText(/grounded/i)).toBeInTheDocument();
+    expect(screen.queryByText(/^grounded$/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^ungrounded$/i)).not.toBeInTheDocument();
     const link = screen.getByRole("link", { name: "Handbook" });
     expect(link).toHaveAttribute("href", "/documents/d1");
+  });
+
+  it("renders assistant markdown formatting", () => {
+    render(
+      <MessageBubble
+        message={{
+          id: "a1",
+          role: "assistant",
+          content: "## Answer\n\n- Use **markdown** formatting.",
+          grounded: true,
+          citations: [],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Answer" })).toBeInTheDocument();
+    expect(screen.getByRole("listitem")).toHaveTextContent("Use markdown formatting.");
+    expect(screen.getByText("markdown").tagName).toBe("STRONG");
   });
 
   it("renders a user message", () => {

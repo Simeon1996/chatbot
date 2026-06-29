@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { buildUpstreamUrl, buildUpstreamHeaders, normalizeUpstream } from "./proxy";
+import {
+  buildUpstreamUrl,
+  buildUpstreamHeaders,
+  isJsonResponse,
+  normalizeUpstream,
+  passthroughHeaders,
+} from "./proxy";
 
 describe("buildUpstreamUrl", () => {
   it("joins path segments and preserves search", () => {
@@ -48,5 +54,37 @@ describe("normalizeUpstream", () => {
     const res = new Response("Internal Server Error", { status: 500 });
     const out = await normalizeUpstream(res);
     expect(out).toEqual({ status: 500, body: { error: "Internal Server Error" } });
+  });
+});
+
+describe("raw upstream helpers", () => {
+  it("detects JSON content types", () => {
+    expect(
+      isJsonResponse(new Response("{}", { headers: { "content-type": "application/json" } })),
+    ).toBe(true);
+    expect(
+      isJsonResponse(new Response("{}", { headers: { "content-type": "application/problem+json" } })),
+    ).toBe(true);
+    expect(
+      isJsonResponse(new Response("hello", { headers: { "content-type": "text/plain" } })),
+    ).toBe(false);
+  });
+
+  it("copies document response headers for passthrough", () => {
+    const headers = passthroughHeaders(
+      new Response("hello", {
+        headers: {
+          "content-type": "text/plain",
+          "content-length": "5",
+          "content-disposition": 'inline; filename="hello.txt"',
+          "x-internal": "skip",
+        },
+      }),
+    );
+
+    expect(headers.get("content-type")).toBe("text/plain");
+    expect(headers.get("content-length")).toBe("5");
+    expect(headers.get("content-disposition")).toBe('inline; filename="hello.txt"');
+    expect(headers.get("x-internal")).toBeNull();
   });
 });

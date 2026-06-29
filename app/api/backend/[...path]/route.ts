@@ -1,7 +1,13 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_TENANT, DEFAULT_USER, TENANT_COOKIE, USER_COOKIE } from "@/lib/identity";
-import { buildUpstreamHeaders, buildUpstreamUrl, normalizeUpstream } from "@/lib/proxy";
+import {
+  buildUpstreamHeaders,
+  buildUpstreamUrl,
+  isJsonResponse,
+  normalizeUpstream,
+  passthroughHeaders,
+} from "@/lib/proxy";
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
@@ -21,6 +27,12 @@ async function forward(req: NextRequest, path: string[]): Promise<NextResponse> 
     upstream = await fetch(url, init);
   } catch {
     return NextResponse.json({ error: "Backend unreachable" }, { status: 502 });
+  }
+  if (upstream.ok && !isJsonResponse(upstream)) {
+    return new NextResponse(upstream.body, {
+      status: upstream.status,
+      headers: passthroughHeaders(upstream),
+    });
   }
   const { status, body } = await normalizeUpstream(upstream);
   return NextResponse.json(body, { status });

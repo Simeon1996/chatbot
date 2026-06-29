@@ -32,6 +32,27 @@ describe("api client", () => {
     expect(JSON.parse(init.body)).toEqual({ message: "yo", selected_source_ids: ["s1"] });
   });
 
+  it("GETs raw document content from the proxy", async () => {
+    const blob = new Blob(["Policy text"], { type: "text/plain" });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({
+        "content-type": "text/plain",
+        "content-disposition": 'inline; filename="policy.txt"',
+      }),
+      blob: async () => blob,
+    } as Response);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await api.getDocumentContent("doc1");
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/backend/documents/doc1/content");
+    expect(result.blob).toBe(blob);
+    expect(result.contentType).toBe("text/plain");
+    expect(result.filename).toBe("policy.txt");
+  });
+
   it("throws the normalized error message on failure", async () => {
     const fetchMock = mockFetch({ error: "Source not found" }, false, 404);
     vi.stubGlobal("fetch", fetchMock);
