@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { RawDocumentContent } from "@/components/documents/RawDocumentContent";
 import { useDocumentContent } from "@/hooks/useDocumentContent";
 import { errorMessage } from "@/lib/errors";
+import { IS_DEMO } from "@/lib/demo/config";
 
 export default function DocumentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -20,7 +21,7 @@ export default function DocumentDetailPage({ params }: { params: Promise<{ id: s
           {rawContent.data && (
             <RawDocumentContent
               content={rawContent.data}
-              contentUrl={`/documents/${encodeURIComponent(id)}/content`}
+              contentUrl={IS_DEMO ? undefined : `/documents/${encodeURIComponent(id)}/content`}
             />
           )}
           {rawContent.isError && (

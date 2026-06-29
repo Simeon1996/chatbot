@@ -19,7 +19,7 @@ export function RawDocumentContent({
   contentUrl,
 }: {
   content: DocumentContentBlob;
-  contentUrl: string;
+  contentUrl?: string;
 }) {
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const contentType = content.contentType.split(";")[0].trim() || "application/octet-stream";
@@ -68,7 +68,7 @@ export function RawDocumentContent({
             </div>
             {objectUrl && (
               <a
-                href={contentUrl}
+                href={contentUrl ?? objectUrl ?? undefined}
                 target="_blank"
                 rel="noreferrer"
                 className="rounded-control border border-line px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas"

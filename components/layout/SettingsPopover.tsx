@@ -1,13 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Settings } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useIdentity } from "@/hooks/useIdentity";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { IS_DEMO } from "@/lib/demo/config";
+import { resetDemo } from "@/lib/demo/store";
 
 export function SettingsPopover() {
   const { identity, setIdentity } = useIdentity();
+  const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [tenantId, setTenant] = useState(identity.tenantId);
   const [userId, setUser] = useState(identity.userId);
@@ -18,6 +22,12 @@ export function SettingsPopover() {
       setUser(identity.userId);
     }
   }, [open, identity]);
+
+  function reset() {
+    resetDemo();
+    qc.invalidateQueries();
+    setOpen(false);
+  }
 
   function save() {
     setIdentity({ tenantId: tenantId.trim() || "tenant_default", userId: userId.trim() || "user_default" });
@@ -44,6 +54,17 @@ export function SettingsPopover() {
             <label className="mb-1 block text-sm font-medium">User ID</label>
             <Input value={userId} onChange={(e) => setUser(e.target.value)} placeholder="user_default" />
           </div>
+          {IS_DEMO && (
+            <div className="rounded-control border border-line bg-canvas p-3">
+              <div className="mb-2 flex items-center gap-2">
+                <span className="rounded-pill bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
+                  Demo mode
+                </span>
+                <span className="text-xs text-muted">Data lives in your browser.</span>
+              </div>
+              <Button variant="outline" onClick={reset}>Reset demo data</Button>
+            </div>
+          )}
           <p className="text-xs text-muted">
             Sent as X-Tenant-Id / X-User-Id on every request. Changing this reloads all data.
           </p>
